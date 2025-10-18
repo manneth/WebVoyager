@@ -1,7 +1,7 @@
 #!/bin/bash
 nohup python -u run.py \
     --test_file ./data/tasks_test.jsonl \
-    --api_key YOUR_OPENAI_API_KEY \
+    --api_key OUR_OPENAI_API_KEY \
     --headless \
     --max_iter 15 \
     --max_attached_imgs 3 \

@@ -36,7 +36,16 @@ def encode_image(image_path):
 def auto_eval_by_gpt4v(process_dir, openai_client, api_model, img_num):
     print(f'--------------------- {process_dir} ---------------------')
     res_files = sorted(os.listdir(process_dir))
-    with open(os.path.join(process_dir, 'interact_messages.json')) as fr:
+    
+    # Check if interact_messages.json exists
+    interact_messages_path = os.path.join(process_dir, 'interact_messages.json')
+    if not os.path.exists(interact_messages_path):
+        print(f'Warning: interact_messages.json not found in {process_dir}')
+        print('Skipping this task directory.')
+        print()
+        return 0
+    
+    with open(interact_messages_path) as fr:
         it_messages = json.load(fr)
 
     if len(it_messages) == 1:
@@ -138,7 +147,7 @@ def main():
     parser.add_argument('--process_dir', type=str, default='results')
     parser.add_argument('--lesson_dir', type=str, default='results')
     parser.add_argument("--api_key", default="key", type=str, help="YOUR_OPENAI_API_KEY")
-    parser.add_argument("--api_model", default="gpt-4-vision-preview", type=str, help="api model name")
+    parser.add_argument("--api_model", default="gpt-4o", type=str, help="api model name")
     parser.add_argument("--max_attached_imgs", type=int, default=1)
     args = parser.parse_args()
 
@@ -149,12 +158,21 @@ def main():
     for web in webs:
         web_task_res = []
         for idx in range(0, 46):
+            # First try direct task folders in the main results directory
             file_dir = os.path.join(args.process_dir, 'task'+web+'--'+str(idx))
             if os.path.exists(file_dir):
                 response = auto_eval_by_gpt4v(file_dir, client, args.api_model, args.max_attached_imgs)
                 web_task_res.append(response)
             else:
-                pass
+                # If not found directly, check in timestamped subdirectories
+                for subdir in os.listdir(args.process_dir):
+                    subdir_path = os.path.join(args.process_dir, subdir)
+                    if os.path.isdir(subdir_path) and subdir != 'examples':
+                        task_dir = os.path.join(subdir_path, 'task'+web+'--'+str(idx))
+                        if os.path.exists(task_dir):
+                            response = auto_eval_by_gpt4v(task_dir, client, args.api_model, args.max_attached_imgs)
+                            web_task_res.append(response)
+                            break
         if web_task_res:
             print(web_task_res)
 if __name__ == '__main__':

@@ -116,7 +116,7 @@ nohup python -u run.py \
     --max_attached_imgs 1 \
     --temperature 1 \
     --text_only \
-    --api_model gpt-4-1106-preview \
+    --api_model gpt-4o \
     --seed 42 > test_tasks_text_only.log &
 ```
 
@@ -131,7 +131,7 @@ General:
 - `--download_dir`: Sometimes Agent downloads PDF files for analysis.
 
 Model:
-- `--api_model`: The agent that receives observations and makes decisions. In our experiments, we use `gpt-4-vision-preview`. For text-only setting, models without vision input can be used, such as `gpt-4-1106-preview`.
+- `--api_model`: The agent that receives observations and makes decisions. In our experiments, we use `gpt-4o`.
 - `seed`: This feature is in Beta according to the OpenAI [Document](https://platform.openai.com/docs/api-reference/chat). 
 - `--temperature`: To control the diversity of the model, note that setting it to 0 here does not guarantee consistent results over multiple runs.
 - `--max_attached_imgs`: We perform context clipping to remove outdated web page information and only keep the most recent k screenshots.
@@ -177,11 +177,11 @@ You can perform auto evaluation by executing `evaluation/run_eval.sh`.
 #!/bin/bash
 nohup python -u auto_eval.py \
     --api_key YOUR_OPENAI_API_KEY \
-    --process_dir ../results/examples \
+    --process_dir ../results \
     --max_attached_imgs 15 > evaluation.log &
 ```
 
-Please update the `api_key` and `process_dir` in the above script and then run the following command.
+Please update the `api_key` and `process_dir` in the above script and then run the following command. Double check the specific datetime sub-folders in results folder where you need your results evaluated, keep what you need and delete the rest of the datetime folders. Note, script ignores the examples folder.
 ```bash
 cd evaluation
 bash run_eval.sh
